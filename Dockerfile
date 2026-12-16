@@ -3,7 +3,7 @@
 # while a node keeps a pulled image for 24 hours: the second wake on a node starts in seconds.
 # The weights are not in here. ACE's come in as a Nosana HF resource (also cached on the node),
 # Music Flamingo's are fetched after ACE serves, so a take never waits on the describer.
-FROM nvidia/cuda:12.8.1-runtime-ubuntu22.04
+FROM nvcr.io/nvidia/cuda:12.8.1-runtime-ubuntu22.04
 ENV DEBIAN_FRONTEND=noninteractive PATH=/root/.local/bin:$PATH UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 \
     TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
