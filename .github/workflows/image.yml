@@ -28,6 +28,11 @@ jobs:
         with:
           context: .
           push: true
+          # Reuse every unchanged layer from the last image, byte for byte. A rebuilt layer gets
+          # a new digest even with the same contents, and a node that has the old image cached
+          # would then pull all 11 GB again for a one-line change to boot.sh.
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:latest
+          cache-to: type=inline
           tags: |
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
