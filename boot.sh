@@ -12,9 +12,15 @@ python3 /opt/acestep/status.py &
 # The weights arrive as a Nosana resource, mounted where the deployment says (ACE_WEIGHTS) and
 # possibly read-only. ACE looks for /app/checkpoints/<model>, so each model is linked in; one it
 # cannot find there it downloads itself, which is the old, slow path and still works.
+# Nosana lays an HF resource out as a hub cache (models--ACE-Step--Ace-Step1.5/snapshots/<rev>/),
+# not as a plain folder, so the models are found inside the snapshot.
 mkdir -p /app/checkpoints
 if [ -n "${ACE_WEIGHTS:-}" ] && [ -d "$ACE_WEIGHTS" ]; then
-  for d in "$ACE_WEIGHTS"/*/; do [ -d "$d" ] && ln -sfn "${d%/}" "/app/checkpoints/$(basename "$d")"; done
+  base="$ACE_WEIGHTS"
+  snap=$(ls -d "$ACE_WEIGHTS"/models--*/snapshots/*/ 2>/dev/null | head -1)
+  [ -n "$snap" ] && base="${snap%/}"
+  echo "weights in $base: $(ls "$base" | tr '\n' ' ')" >> $LOG
+  for d in "$base"/*/; do [ -d "$d" ] && ln -sfn "${d%/}" "/app/checkpoints/$(basename "$d")"; done
   echo "linked: $(ls /app/checkpoints | tr '\n' ' ')" >> $LOG
 else
   echo "no ACE_WEIGHTS mount, ACE downloads its own" >> $LOG
